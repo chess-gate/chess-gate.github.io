@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.chessgate",
+      "sha256_cert_fingerprints": ["30:05:EA:90:B6:3E:99:07:E0:97:CC:30:27:EF:B5:D5:2F:AA:79:B1:3A:95:2F:2F:44:4E:89:0F:74:5F:4B:D0"]
+    }
+  }
+]
