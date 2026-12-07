@@ -70,12 +70,18 @@ try {
   if (seen.rules) {
     document.getElementById("theme").textContent = themes(seen.rules.themes);
     document.getElementById("rating").textContent = range(seen.rules.low, seen.rules.high);
-    document.getElementById("clock").textContent = (seen.clockS % 60 === 0 ? seen.clockS / 60 + " min" : seen.clockS + " s") + " each";
+    document.getElementById("clock").textContent = clock(seen.clockS) + " each";
     document.getElementById("rules").style.display = "block";
   }
 } catch (e) {}
 
 // «48.2s», or «1:51.1» from a minute on — the app's own way (BattleText.tenths).
+// «30 s», «1 min», «1 min 30 s» — the app's own way (ChallengeText.blitzAmount).
+function clock(s) {
+  if (s < 60) return s + " s";
+  return Math.floor(s / 60) + " min" + (s % 60 ? " " + (s % 60) + " s" : "");
+}
+
 function time(ms) {
   var t = Math.floor(ms / 100), s = Math.floor(t / 10), d = t % 10;
   if (s < 60) return s + "." + d + "s";
