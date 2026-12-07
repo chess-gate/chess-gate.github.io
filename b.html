@@ -26,6 +26,9 @@ p { margin: 4px 0; color: #6B625B; font-size: 14px }
 .rules div + div { border-top: 1px solid #EFEAE5 }
 .rules dt { color: #6B625B }
 .rules dd { margin: 0; font-weight: 700; text-align: right }
+details.how { margin: 12px 0 0; padding: 4px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E0DA; text-align: left; font-size: 15px }
+details.how summary { padding: 10px 0; font-weight: 700; cursor: pointer }
+details.how ul { margin: 0 0 12px; padding-left: 20px; color: #2C2420; line-height: 1.5 }
 a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px; background: #7DABF7; color: #1A3A5C; font-weight: 700; text-decoration: none }
 </style>
 </head>
@@ -39,6 +42,17 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <div><dt>Rating</dt><dd id="rating"></dd></div>
 <div><dt>Time control</dt><dd id="clock"></dd></div>
 </dl>
+<details class="how">
+<summary>How it works</summary>
+<ul>
+<li>You get the same puzzles, one at a time. Each one has its own clock.</li>
+<li>Find the best move. When the other side answers, find the next one.</li>
+<li id="slip">A wrong move takes ⅓ of the time left on that puzzle. Then you keep going.</li>
+<li>If the clock runs out, that puzzle is lost. A lost puzzle counts its whole clock.</li>
+<li>Stuck? Press and hold <b>Hold to give up</b> to move on.</li>
+<li>More puzzles solved wins. If that's a tie, less time wins.</li>
+</ul>
+</details>
 <a class="open" id="open" href="#">Open in Chess Gate</a>
 <p>Installed it? Tap the link in your chat again.</p>
 <p>Android only for now.</p>
@@ -53,12 +67,21 @@ var THEMES = { mate: "Mate", mate1: "Mate", mate2: "Mate", mate3: "Mate", fork: 
   hanging: "Hanging piece", trapped: "Trapped piece", exposedking: "Exposed king", kingside: "Kingside attack",
   advancedpawn: "Advanced pawn", promotion: "Promotion", defense: "Defense", quiet: "Quiet move", zugzwang: "Zugzwang",
   endgame: "Endgame" };
+// What a wrong move does, by the link's first number (core SlipRule): before 1.2.0 it lost the puzzle, in 1.2.0 it cost
+// only time, from 1.2.1 it takes a third of the time left (12-07 «현재 남은시간의 1/3을 잃는것»).
+var LOSES = "One wrong move loses that puzzle.";
+var TIME = "A wrong move costs only the time it took. Then you keep going.";
+var SLIP = { 1: LOSES, 2: LOSES, 3: LOSES, 4: TIME, 5: TIME };
 var payload = location.hash.slice(1);
 document.getElementById("open").href = "intent://chess-gate.github.io/b?l=" + payload + "#Intent;scheme=https;package=app.chessgate;end";
 try {
   var raw = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
   var bytes = Uint8Array.from(raw, function (c) { return c.charCodeAt(0) });
-  var seen = (bytes[0] === 51 || bytes[0] === 52) && bytes[1] === 124 ? packed(bytes) : text(new TextDecoder().decode(bytes).split("|"));
+  // «3|», «4|» and «6|» are packed; the rest is a line of text. The first number also says what a wrong move does.
+  var format = bytes[1] === 124 ? bytes[0] - 48 : 0;
+  var seen = format === 3 || format === 4 || format === 6 ? packed(bytes) : text(new TextDecoder().decode(bytes).split("|"));
+  var rule = SLIP[format || +new TextDecoder().decode(bytes).split("|")[0]];
+  if (rule) document.getElementById("slip").textContent = rule;
   // Shown as text only, and only if it passes the app's own rule: no control marks, at most 16 letters.
   var name = seen.name.trim();
   if (name && !/[\u0000-\u001f\u007f]/.test(name) && Array.from(name).length <= 16) {
@@ -102,7 +125,7 @@ function range(low, high) {
   return low + "–" + high;
 }
 
-// Formats 1, 2 and 5 (5 = a wrong move plays on): a line of text. Formats 2 and 5 carry the sender's name before the check (12-06 «웹쪽지 제안대로 이름 넣자»).
+// Formats 1, 2, 5 and 7: a line of text. All but 1 carry the sender's name before the check (12-06 «웹쪽지 제안대로 이름 넣자»).
 function text(f) {
   var splits = f[10].split(" ");
   var solved = splits.filter(function (s) { return /^\d+$/.test(s) });
@@ -111,7 +134,7 @@ function text(f) {
     rules: { low: +f[4], high: +f[5], themes: f[7] } };
 }
 
-// Formats 3 and 4 (12-07 «이거 너무 긴데»; 4 = a wrong move plays on, 1.2.0): bits after «3|» or «4|» — a number is five bits of length, then its digits. Clock, puzzles,
+// Formats 3, 4 and 6 (12-07 «이거 너무 긴데»): bits after «3|», «4|» or «6|» — a number is five bits of length, then its digits. Clock, puzzles,
 // how each ended (0 = solved, then its ms; else lost, the whole clock) and the name come first, then the set's rules.
 function packed(b) {
   var at = 16;
