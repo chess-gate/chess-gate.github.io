@@ -37,10 +37,11 @@ p { margin: 4px 0; color: #6B625B; font-size: 14px }
 .guide .kicker { color: #4473AE; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 34px; margin: 0 }
 .slide { display: none }
 .slide.on { display: block; animation: rise .28s ease-out }
+@media (prefers-reduced-motion: reduce) { .slide.on { animation: none } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 .slide svg { display: block; margin: 10px auto 16px }
 .slide h2 { font-size: 21px; margin: 0 0 8px; color: #2C2420 }
-.slide p { font-size: 15px; line-height: 1.5; margin: 0; color: #6B625B; min-height: 45px }
+.slide p { font-size: 15px; line-height: 1.5; margin: 0; color: #6B625B; min-height: 68px }
 .slide b { color: #2C2420 }
 .dots { display: flex; justify-content: center; gap: 8px; margin: 20px 0 16px }
 .dots i { width: 8px; height: 8px; border-radius: 4px; background: rgba(44,36,32,.18); transition: width .25s, background .25s; cursor: pointer }
@@ -89,7 +90,18 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <text x="150" y="73" font-size="15" font-weight="700" fill="#6B625B">Friend (ghost)</text>
 </svg>
 <h2>Race a ghost</h2>
-<p>Same puzzles for you both.<br>Your friend plays along as a <b>ghost</b>.</p>
+<p>Same puzzles for you both.<br>On the same puzzle, your friend<br>shows as a faint <b>ghost</b>.</p>
+</div>
+<div class="slide">
+<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+<rect x="4" y="4" width="88" height="88" rx="4" fill="#F0D9B5"/><g fill="#B58863"><rect x="26" y="4" width="22" height="22"/><rect x="70" y="4" width="22" height="22"/><rect x="4" y="26" width="22" height="22"/><rect x="48" y="26" width="22" height="22"/><rect x="26" y="48" width="22" height="22"/><rect x="70" y="48" width="22" height="22"/><rect x="4" y="70" width="22" height="22"/><rect x="48" y="70" width="22" height="22"/></g>
+<g opacity=".9"><path d="M15 81 L48.7 47.3" stroke="#2F6FD6" stroke-width="4.4" stroke-linecap="round"/><path d="M54.3 41.7 L52.6 51.2 L44.8 43.4 Z" fill="#2F6FD6" stroke="#2F6FD6" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="25" cy="71" r="5" fill="#FFFFFF" stroke="#2F6FD6" stroke-width="1.2"/><text x="25" y="73.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="#2F6FD6">1</text></g>
+<use href="#wb" x="48" y="26" width="22" height="22" opacity=".55"/>
+<use href="#wb" x="4" y="70" width="22" height="22"/>
+</svg>
+<h2>Follow the arrows</h2>
+<p>Each move you see the ghost play<br>leaves a numbered arrow.<br>None for moves before you looked.</p>
 </div>
 <div class="slide">
 <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
@@ -109,9 +121,9 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <text x="46" y="73" font-size="14" fill="#6B625B">Friend</text><text x="198" y="73" text-anchor="end" font-size="14" fill="#6B625B">4/5 &#183; 2:12.6</text>
 </svg>
 <h2>Who wins</h2>
-<p><b>More puzzles solved</b> wins.<br>Same count? <b>Less time</b> wins.</p>
+<p><b>More puzzles solved</b> wins.<br>Same count? <b>Less time</b> wins.<br>You won't just chase arrows&hellip; right?</p>
 </div>
-<div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
 <button class="next" id="next">Next</button>
 </div>
 </div>
