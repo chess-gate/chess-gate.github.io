@@ -75,7 +75,7 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <rect x="128" y="32" width="58" height="32" rx="12" fill="#7DABF7"/><text x="157" y="53" text-anchor="middle" font-size="15" font-weight="700" fill="#2C2420">Link</text>
 </svg>
 <h2>Solve, then send</h2>
-<p>Solve a set of puzzles, then send the link to a friend.</p>
+<p>Solve a set of puzzles,<br>then send the link to a friend.</p>
 </div>
 <div class="slide">
 <svg width="250" height="96" viewBox="0 0 250 96" aria-hidden="true">
@@ -89,17 +89,17 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <text x="150" y="73" font-size="15" font-weight="700" fill="#6B625B">Friend (ghost)</text>
 </svg>
 <h2>Race a ghost</h2>
-<p>Same puzzles. Your friend&rsquo;s moves show on your board as a <b>ghost</b>.</p>
+<p>Same puzzles for you both.<br>Your friend plays along as a <b>ghost</b>.</p>
 </div>
 <div class="slide">
 <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
 <circle cx="60" cy="48" r="38" fill="none" stroke="#EFEAE5" stroke-width="12"/>
-<path d="M60 10 A38 38 0 1 1 27.09 67" fill="none" stroke="#7DABF7" stroke-width="12"/>
-<path d="M27.09 67 A38 38 0 0 1 60 10" fill="none" stroke="#D9534F" stroke-width="12"/>
+<path class="cut" d="M60 10 A38 38 0 1 1 27.09 67" fill="none" stroke="#7DABF7" stroke-width="12"/>
+<path class="cut" d="M27.09 67 A38 38 0 0 1 60 10" fill="none" stroke="#D9534F" stroke-width="12"/>
 <text x="60" y="56" text-anchor="middle" font-size="24" font-weight="800" fill="#D9534F" id="cutmark">&minus;&#8531;</text>
 </svg>
 <h2 id="sliptitle">Every second counts</h2>
-<p id="slip">A wrong move costs <b>&#8531; of the time left</b>. A missed puzzle counts its <b>full clock</b>.</p>
+<p id="slip">Wrong move: lose <b>&#8531; of the time left</b>.<br>Missed puzzle: its <b>full clock</b> counts.</p>
 </div>
 <div class="slide">
 <svg width="220" height="96" viewBox="0 0 220 96" aria-hidden="true">
@@ -109,7 +109,7 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <text x="46" y="73" font-size="14" fill="#6B625B">Friend</text><text x="198" y="73" text-anchor="end" font-size="14" fill="#6B625B">4/5 &#183; 2:12.6</text>
 </svg>
 <h2>Who wins</h2>
-<p><b>More puzzles solved</b> wins. Same count? <b>Less time</b> wins.</p>
+<p><b>More puzzles solved</b> wins.<br>Same count? <b>Less time</b> wins.</p>
 </div>
 <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
 <button class="next" id="next">Next</button>
@@ -127,8 +127,8 @@ var THEMES = { mate: "Mate", mate1: "Mate", mate2: "Mate", mate3: "Mate", fork: 
   endgame: "Endgame" };
 // What a wrong move does, by the link's first number (core SlipRule): before 1.2.0 it lost the puzzle, in 1.2.0 it cost
 // only time, from 1.2.1 it takes a third of the time left (12-07 «현재 남은시간의 1/3을 잃는것»).
-var LOSES = ["One wrong move loses it", "On this older link <b>one wrong move</b> loses that puzzle. A missed puzzle counts its <b>full clock</b>.", "&#10005;"];
-var TIME = ["Every second counts", "On this link a wrong move costs <b>only the time it took</b>. A missed puzzle counts its <b>full clock</b>.", "&#9201;"];
+var LOSES = ["One wrong move loses it", "Wrong move: <b>loses the puzzle</b>.<br>Missed puzzle: its <b>full clock</b> counts.", "&#10005;"];
+var TIME = ["Every second counts", "Wrong move: costs <b>only its time</b>.<br>Missed puzzle: its <b>full clock</b> counts.", "&#9201;"];
 var SLIP = { 1: LOSES, 2: LOSES, 3: LOSES, 4: TIME, 5: TIME };
 var payload = location.hash.slice(1);
 document.getElementById("open").href = "intent://chess-gate.github.io/b?l=" + payload + "#Intent;scheme=https;package=app.chessgate;end";
@@ -143,6 +143,8 @@ try {
     document.getElementById("sliptitle").innerHTML = rule[0];
     document.getElementById("slip").innerHTML = rule[1];
     document.getElementById("cutmark").innerHTML = rule[2];
+    // Older links have no third to cut: the ring stays whole.
+    document.querySelectorAll(".cut").forEach(function (p) { p.style.display = "none" });
   }
   // Shown as text only, and only if it passes the app's own rule: no control marks, at most 16 letters.
   var name = seen.name.trim();
