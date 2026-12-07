@@ -21,14 +21,31 @@ main { box-sizing: border-box; padding: 24px; width: 100%; max-width: 408px }
 .mark { width: 72px; height: 72px; border-radius: 20px; background: #7DABF7; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; overflow: hidden }
 h1 { font-size: 28px; margin: 0 0 6px; overflow-wrap: anywhere }
 p { margin: 4px 0; color: #6B625B; font-size: 14px }
-.rules { display: none; margin: 18px 0 0; padding: 6px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E0DA; text-align: left }
+.rules { display: none; position: relative; margin: 18px 0 0; padding: 6px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E0DA; text-align: left }
 .rules div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 16px }
 .rules div + div { border-top: 1px solid #EFEAE5 }
 .rules dt { color: #6B625B }
 .rules dd { margin: 0; font-weight: 700; text-align: right }
-details.how { margin: 12px 0 0; padding: 4px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E0DA; text-align: left; font-size: 15px }
-details.how summary { padding: 10px 0; font-weight: 700; cursor: pointer }
-details.how ul { margin: 0 0 12px; padding-left: 20px; color: #2C2420; line-height: 1.5 }
+.ask { position: absolute; top: -13px; right: -13px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #7DABF7; background: #FFFFFF;
+  color: #4473AE; font: 700 16px/26px system-ui, sans-serif; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(44,36,32,.12) }
+.veil { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(44,36,32,.55); z-index: 9 }
+.veil.on { display: flex }
+.guide { position: relative; box-sizing: border-box; width: 100%; max-width: 360px; padding: 16px 22px 22px; border-radius: 24px; background: #FFFFFF;
+  box-shadow: 0 12px 40px rgba(44,36,32,.25); text-align: center }
+.guide .x { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #F2EEEA; color: #6B625B;
+  font: 400 22px/34px system-ui, sans-serif; padding: 0; cursor: pointer }
+.guide .kicker { color: #4473AE; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 34px; margin: 0 }
+.slide { display: none }
+.slide.on { display: block; animation: rise .28s ease-out }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.slide svg { display: block; margin: 10px auto 16px }
+.slide h2 { font-size: 21px; margin: 0 0 8px; color: #2C2420 }
+.slide p { font-size: 15px; line-height: 1.5; margin: 0; color: #6B625B; min-height: 45px }
+.slide b { color: #2C2420 }
+.dots { display: flex; justify-content: center; gap: 8px; margin: 20px 0 16px }
+.dots i { width: 8px; height: 8px; border-radius: 4px; background: rgba(44,36,32,.18); transition: width .25s, background .25s; cursor: pointer }
+.dots i.on { width: 24px; background: #4473AE }
+.guide .next { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: #7DABF7; color: #1A3A5C; font: 700 16px system-ui, sans-serif; cursor: pointer }
 a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px; background: #7DABF7; color: #1A3A5C; font-weight: 700; text-decoration: none }
 </style>
 </head>
@@ -38,25 +55,62 @@ a.open { display: block; margin: 24px 0 16px; padding: 15px; border-radius: 14px
 <h1 id="who">You're challenged</h1>
 <p id="set">A Chess Gate battle</p>
 <dl class="rules" id="rules">
+<button class="ask" id="ask" aria-label="How it works">?</button>
 <div><dt>Theme</dt><dd id="theme"></dd></div>
 <div><dt>Rating</dt><dd id="rating"></dd></div>
 <div><dt>Time control</dt><dd id="clock"></dd></div>
 </dl>
-<details class="how">
-<summary>How it works</summary>
-<ul>
-<li>You get the same puzzles, one at a time. Each one has its own clock.</li>
-<li>Find the best move. When the other side answers, find the next one.</li>
-<li id="slip">A wrong move takes ⅓ of the time left on that puzzle. Then you keep going.</li>
-<li>If the clock runs out, that puzzle is lost. A lost puzzle counts its whole clock.</li>
-<li>Stuck? Press and hold <b>Hold to give up</b> to move on.</li>
-<li>More puzzles solved wins. If that's a tie, less time wins.</li>
-</ul>
-</details>
 <a class="open" id="open" href="#">Open in Chess Gate</a>
 <p>Installed it? Tap the link in your chat again.</p>
 <p>Android only for now.</p>
 </main>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="How it works">
+<div class="guide">
+<button class="x" id="close" aria-label="Close">&times;</button>
+<p class="kicker">How it works</p>
+<div class="slide on">
+<svg width="200" height="96" viewBox="0 0 200 96" aria-hidden="true">
+<circle cx="26" cy="48" r="22" fill="#7DABF7"/><text x="26" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="#1A3A5C">You</text>
+<circle cx="174" cy="48" r="22" fill="#F2A65A"/><text x="174" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#5C3412">Friend</text>
+<rect x="60" y="36" width="24" height="24" rx="3" fill="#F0D9B5"/><g fill="#B58863"><rect x="66" y="36" width="6" height="6"/><rect x="78" y="36" width="6" height="6"/><rect x="60" y="42" width="6" height="6"/><rect x="72" y="42" width="6" height="6"/><rect x="66" y="48" width="6" height="6"/><rect x="78" y="48" width="6" height="6"/><rect x="60" y="54" width="6" height="6"/><rect x="72" y="54" width="6" height="6"/></g>
+<rect x="88" y="36" width="24" height="24" rx="3" fill="#F0D9B5"/><g fill="#B58863"><rect x="94" y="36" width="6" height="6"/><rect x="106" y="36" width="6" height="6"/><rect x="88" y="42" width="6" height="6"/><rect x="100" y="42" width="6" height="6"/><rect x="94" y="48" width="6" height="6"/><rect x="106" y="48" width="6" height="6"/><rect x="88" y="54" width="6" height="6"/><rect x="100" y="54" width="6" height="6"/></g>
+<rect x="116" y="36" width="24" height="24" rx="3" fill="#F0D9B5"/><g fill="#B58863"><rect x="122" y="36" width="6" height="6"/><rect x="134" y="36" width="6" height="6"/><rect x="116" y="42" width="6" height="6"/><rect x="128" y="42" width="6" height="6"/><rect x="122" y="48" width="6" height="6"/><rect x="134" y="48" width="6" height="6"/><rect x="116" y="54" width="6" height="6"/><rect x="128" y="54" width="6" height="6"/></g>
+</svg>
+<h2>Same puzzles, same clock</h2>
+<p>You both solve the same puzzles, one at a time. Each puzzle has its own clock.</p>
+</div>
+<div class="slide">
+<svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+<circle cx="60" cy="48" r="38" fill="none" stroke="#EFEAE5" stroke-width="12"/>
+<path d="M60 10 A38 38 0 1 1 27.09 67" fill="none" stroke="#7DABF7" stroke-width="12"/>
+<path d="M27.09 67 A38 38 0 0 1 60 10" fill="none" stroke="#D9534F" stroke-width="12"/>
+<text x="60" y="56" text-anchor="middle" font-size="24" font-weight="800" fill="#D9534F" id="cutmark">&minus;&#8531;</text>
+</svg>
+<h2 id="sliptitle">A wrong move costs &#8531;</h2>
+<p id="slip">You lose <b>a third of the time left</b> on that puzzle and play on. Think first.</p>
+</div>
+<div class="slide">
+<svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+<circle cx="60" cy="48" r="38" fill="none" stroke="#EFEAE5" stroke-width="12"/>
+<path d="M45 33 L75 63 M75 33 L45 63" stroke="#9B5DC4" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<h2>Time&rsquo;s up? It&rsquo;s a miss</h2>
+<p>A missed puzzle counts its <b>full clock</b>. Stuck? Hold the <b>give-up</b> button to move on.</p>
+</div>
+<div class="slide">
+<svg width="220" height="96" viewBox="0 0 220 96" aria-hidden="true">
+<rect x="10" y="12" width="200" height="32" rx="10" fill="#E8F6EF"/><circle cx="30" cy="28" r="7" fill="#2DAC71"/>
+<text x="46" y="33" font-size="14" font-weight="700" fill="#2C2420">You</text><text x="198" y="33" text-anchor="end" font-size="14" font-weight="700" fill="#2C2420">5/5 &#183; 2:41.0</text>
+<rect x="10" y="52" width="200" height="32" rx="10" fill="#F6F3F0"/><circle cx="30" cy="68" r="7" fill="none" stroke="#B9B2AB" stroke-width="3"/>
+<text x="46" y="73" font-size="14" fill="#6B625B">Friend</text><text x="198" y="73" text-anchor="end" font-size="14" fill="#6B625B">4/5 &#183; 2:12.6</text>
+</svg>
+<h2>More solved wins</h2>
+<p>Even if slower. Same count? <b>Less time</b> wins.</p>
+</div>
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+<button class="next" id="next">Next</button>
+</div>
+</div>
 <script>
 // The battle rides after «#» and never reaches this server (DESIGN §25 링크). The button hands it to the app as
 // ?l=…, since an intent: address ends at its own «#».
@@ -69,8 +123,8 @@ var THEMES = { mate: "Mate", mate1: "Mate", mate2: "Mate", mate3: "Mate", fork: 
   endgame: "Endgame" };
 // What a wrong move does, by the link's first number (core SlipRule): before 1.2.0 it lost the puzzle, in 1.2.0 it cost
 // only time, from 1.2.1 it takes a third of the time left (12-07 «현재 남은시간의 1/3을 잃는것»).
-var LOSES = "One wrong move loses that puzzle.";
-var TIME = "A wrong move costs only the time it took. Then you keep going.";
+var LOSES = ["One wrong move loses it", "On this older link, <b>one wrong move</b> loses that puzzle.", "&#10005;"];
+var TIME = ["A wrong move costs time", "On this link a wrong move costs <b>only the time it took</b>. Then you keep going.", "&#9201;"];
 var SLIP = { 1: LOSES, 2: LOSES, 3: LOSES, 4: TIME, 5: TIME };
 var payload = location.hash.slice(1);
 document.getElementById("open").href = "intent://chess-gate.github.io/b?l=" + payload + "#Intent;scheme=https;package=app.chessgate;end";
@@ -81,7 +135,11 @@ try {
   var format = bytes[1] === 124 ? bytes[0] - 48 : 0;
   var seen = format === 3 || format === 4 || format === 6 ? packed(bytes) : text(new TextDecoder().decode(bytes).split("|"));
   var rule = SLIP[format || +new TextDecoder().decode(bytes).split("|")[0]];
-  if (rule) document.getElementById("slip").textContent = rule;
+  if (rule) {
+    document.getElementById("sliptitle").innerHTML = rule[0];
+    document.getElementById("slip").innerHTML = rule[1];
+    document.getElementById("cutmark").innerHTML = rule[2];
+  }
   // Shown as text only, and only if it passes the app's own rule: no control marks, at most 16 letters.
   var name = seen.name.trim();
   if (name && !/[\u0000-\u001f\u007f]/.test(name) && Array.from(name).length <= 16) {
@@ -97,6 +155,27 @@ try {
     document.getElementById("rules").style.display = "block";
   }
 } catch (e) {}
+
+// The «?» opens the guide over the page, slide by slide like the app's first pages; ✕, the phone's Back and Esc close it.
+(function () {
+  var veil = document.getElementById("veil"), slides = veil.querySelectorAll(".slide"), dots = veil.querySelectorAll(".dots i");
+  var next = document.getElementById("next"), at = 0;
+  function show(i) {
+    at = i;
+    slides.forEach(function (s, k) { s.classList.toggle("on", k === i) });
+    dots.forEach(function (d, k) { d.classList.toggle("on", k === i) });
+    next.textContent = i === slides.length - 1 ? "Got it" : "Next";
+  }
+  function open() { show(0); veil.classList.add("on"); history.pushState({ guide: 1 }, "") }
+  function close() { if (veil.classList.contains("on")) history.back() }
+  window.addEventListener("popstate", function () { veil.classList.remove("on") });
+  document.getElementById("ask").onclick = open;
+  document.getElementById("close").onclick = close;
+  veil.onclick = function (e) { if (e.target === veil) close() };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close() });
+  dots.forEach(function (d, k) { d.onclick = function () { show(k) } });
+  next.onclick = function () { if (at < slides.length - 1) show(at + 1); else close() };
+})();
 
 // «48.2s», or «1:51.1» from a minute on — the app's own way (BattleText.tenths).
 // «30 s», «1 min», «1 min 30 s» — the app's own way (ChallengeText.blitzAmount).
