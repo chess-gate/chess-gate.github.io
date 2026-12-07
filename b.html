@@ -58,7 +58,7 @@ document.getElementById("open").href = "intent://chess-gate.github.io/b?l=" + pa
 try {
   var raw = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
   var bytes = Uint8Array.from(raw, function (c) { return c.charCodeAt(0) });
-  var seen = bytes[0] === 51 && bytes[1] === 124 ? packed(bytes) : text(new TextDecoder().decode(bytes).split("|"));
+  var seen = (bytes[0] === 51 || bytes[0] === 52) && bytes[1] === 124 ? packed(bytes) : text(new TextDecoder().decode(bytes).split("|"));
   // Shown as text only, and only if it passes the app's own rule: no control marks, at most 16 letters.
   var name = seen.name.trim();
   if (name && !/[\u0000-\u001f\u007f]/.test(name) && Array.from(name).length <= 16) {
@@ -96,7 +96,7 @@ function range(low, high) {
   return low + "–" + high;
 }
 
-// Formats 1 and 2: a line of text. Format 2 carries the sender's name before the check (12-06 «웹쪽지 제안대로 이름 넣자»).
+// Formats 1, 2 and 5 (5 = a wrong move plays on): a line of text. Formats 2 and 5 carry the sender's name before the check (12-06 «웹쪽지 제안대로 이름 넣자»).
 function text(f) {
   var splits = f[10].split(" ");
   var solved = splits.filter(function (s) { return /^\d+$/.test(s) });
@@ -105,7 +105,7 @@ function text(f) {
     rules: { low: +f[4], high: +f[5], themes: f[7] } };
 }
 
-// Format 3 (12-07 «이거 너무 긴데»): bits after «3|» — a number is five bits of length, then its digits. Clock, puzzles,
+// Formats 3 and 4 (12-07 «이거 너무 긴데»; 4 = a wrong move plays on, 1.2.0): bits after «3|» or «4|» — a number is five bits of length, then its digits. Clock, puzzles,
 // how each ended (0 = solved, then its ms; else lost, the whole clock) and the name come first, then the set's rules.
 function packed(b) {
   var at = 16;
