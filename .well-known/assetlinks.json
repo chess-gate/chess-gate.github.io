@@ -4,7 +4,10 @@
     "target": {
       "namespace": "android_app",
       "package_name": "app.chessgate",
-      "sha256_cert_fingerprints": ["30:05:EA:90:B6:3E:99:07:E0:97:CC:30:27:EF:B5:D5:2F:AA:79:B1:3A:95:2F:2F:44:4E:89:0F:74:5F:4B:D0"]
+      "sha256_cert_fingerprints": [
+        "30:05:EA:90:B6:3E:99:07:E0:97:CC:30:27:EF:B5:D5:2F:AA:79:B1:3A:95:2F:2F:44:4E:89:0F:74:5F:4B:D0",
+        "8E:A1:69:E6:91:18:EC:79:45:C7:F0:1A:9F:09:DC:26:46:B1:8D:6C:9E:98:20:32:19:F6:4F:10:87:26:03:20"
+      ]
     }
   }
 ]
